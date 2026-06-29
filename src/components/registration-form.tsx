@@ -108,17 +108,48 @@ export function RegistrationForm() {
         <div className="h-0.5 w-full bg-[#A8813A]" />
 
         {submitted ? (
-          <div className="relative px-6 py-12 text-center sm:px-10">
+          <div className="relative px-6 py-12 text-center sm:px-10 flex flex-col items-center">
             <ConfettiBurst count={36} durationMs={1400} />
             <h3 className="font-display text-2xl text-[#772432] sm:text-3xl">
               Welcome to the 325th Milestone Meeting family!
             </h3>
-            <p className="mt-3 text-stone-600">
+            <p className="mt-3 text-stone-600 max-w-md">
               We'll be in touch soon with details for your seat at this milestone evening.
             </p>
+
+            <div className="mt-8 w-full max-w-sm rounded-xl border border-stone-200 bg-[#FAF9F7] p-5 shadow-sm">
+              <h4 className="font-medium text-[#772432] text-sm uppercase tracking-wider">
+                Discover KIT Toastmasters
+              </h4>
+              <p className="mt-1.5 text-xs text-stone-500">
+                Want to know more about our club activities, past meetings, and how we help members grow?
+              </p>
+              <a
+                href="https://www.kittoastmasters.live/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-[#772432] px-5 py-2.5 text-sm font-medium text-[#E8C98A] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#5C1A26] hover:shadow-md"
+              >
+                Visit KIT Toastmasters Website
+                <svg
+                  className="ml-1.5 h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+              </a>
+            </div>
+
             <button
               onClick={() => setSubmitted(false)}
-              className="mt-8 inline-flex items-center justify-center rounded-full border border-[#772432]/30 px-5 py-2 text-sm font-medium text-[#772432] transition hover:bg-[#772432]/5"
+              className="mt-8 inline-flex items-center justify-center text-xs font-medium text-stone-500 underline underline-offset-4 transition hover:text-[#772432]"
             >
               Register another guest
             </button>
