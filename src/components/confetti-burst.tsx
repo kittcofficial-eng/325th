@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 
 type Props = {
   count?: number;
@@ -8,23 +8,38 @@ type Props = {
 
 const COLORS = ["#A8813A", "#772432", "#D4AF6A", "#5C1A26"];
 
+/** Halve the particle count on small / mobile screens to avoid overloading the GPU */
+function useMobileParticleCount(base: number) {
+  const [count, setCount] = useState(base);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    setCount(mq.matches ? Math.ceil(base / 2) : base);
+    const handler = (e: MediaQueryListEvent) =>
+      setCount(e.matches ? Math.ceil(base / 2) : base);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [base]);
+  return count;
+}
+
 export function ConfettiBurst({ count = 30, durationMs = 1200 }: Props) {
   const reduce = useReducedMotion();
+  const mobileCount = useMobileParticleCount(count);
   const pieces = useMemo(() => {
-    return Array.from({ length: count }).map((_, i) => {
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-      const distance = 120 + Math.random() * 180;
+    return Array.from({ length: mobileCount }).map((_, i) => {
+      const angle = (Math.PI * 2 * i) / mobileCount + Math.random() * 0.4;
+      const distance = 100 + Math.random() * 160;
       return {
         id: i,
         x: Math.cos(angle) * distance,
         y: Math.sin(angle) * distance,
-        rotate: Math.random() * 540 - 270,
+        rotate: Math.random() * 360 - 180,
         color: COLORS[i % COLORS.length],
-        size: 6 + Math.random() * 6,
-        delay: Math.random() * 0.08,
+        size: 5 + Math.random() * 5,
+        delay: Math.random() * 0.06,
       };
     });
-  }, [count]);
+  }, [mobileCount]);
 
   if (reduce) return null;
 
@@ -52,6 +67,7 @@ export function ConfettiBurst({ count = 30, durationMs = 1200 }: Props) {
             height: p.size * 0.4,
             backgroundColor: p.color,
             borderRadius: 2,
+            willChange: "transform, opacity",
           }}
         />
       ))}

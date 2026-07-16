@@ -72,6 +72,7 @@ function Index() {
           overflow: "hidden",
           backgroundColor: "#FAF9F7",
           pointerEvents: "none",
+          willChange: "transform", // promote to own compositor layer
         }}
       >
         <video
@@ -81,12 +82,17 @@ function Index() {
           muted
           loop
           playsInline
+          preload="metadata" // don't eagerly decode the full video on mobile
           style={{
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            // Use transform+opacity so the browser can composite on the GPU
+            // without triggering a repaint of the rest of the page
             opacity: introDone ? 0 : 0.8,
-            transition: "opacity 1000ms ease-in-out",
+            transform: introDone ? "scale(1.02)" : "scale(1)",
+            transition: "opacity 1000ms ease-in-out, transform 1000ms ease-in-out",
+            willChange: "opacity, transform",
           }}
         />
         {/* Color overlay blending according to active page state */}
@@ -97,11 +103,28 @@ function Index() {
             left: 0,
             width: "100%",
             height: "100%",
-            background: !introDone
-              ? "linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.85)), rgba(119,36,50,0.2)"
-              : "#FAF9F7",
-            opacity: 1,
-            transition: "all 1000ms ease-in-out",
+            // Separate the two states to avoid animating background-image
+            // (which can't be GPU-composited). Use two overlapping divs instead.
+            backgroundColor: introDone ? "#FAF9F7" : "transparent",
+            backgroundImage: !introDone
+              ? "linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.85))"
+              : "none",
+            transition: "background-color 1000ms ease-in-out",
+            willChange: "opacity",
+          }}
+        />
+        {/* Maroon tint overlay — only during intro, fades out separately */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            backgroundColor: "rgba(119,36,50,0.2)",
+            opacity: introDone ? 0 : 1,
+            transition: "opacity 1000ms ease-in-out",
+            willChange: "opacity",
           }}
         />
       </div>
@@ -110,7 +133,8 @@ function Index() {
       <div
         aria-hidden={!introDone}
         tabIndex={introDone ? undefined : -1}
-        className={`relative z-10 transition-all duration-1000 ${
+        style={{ willChange: introDone ? "auto" : "opacity, transform" }}
+        className={`relative z-10 transition-opacity transition-transform duration-700 ${
           introDone ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0 translate-y-4"
         }`}
       >

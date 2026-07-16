@@ -19,13 +19,16 @@
 }
 
 @keyframes tm-shimmer {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
+  0% { background-position: 200% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @utility tm-shimmer {
   background-size: 200% 100%;
   animation: tm-shimmer 3s linear infinite;
+  /* Force GPU compositing so the animation doesn't block the main thread */
+  transform: translateZ(0);
+  will-change: background-position;
 }
 
 /*
