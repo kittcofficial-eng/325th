@@ -8,6 +8,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 type FormValues = {
   fullName: string;
   email: string;
+  phoneNumber: string;
   memberType: string;
   clubName: string;
   reason: string;
@@ -29,6 +30,7 @@ export function RegistrationForm() {
     defaultValues: {
       fullName: "",
       email: "",
+      phoneNumber: "",
       memberType: "",
       clubName: "",
       reason: "",
@@ -44,6 +46,7 @@ export function RegistrationForm() {
           {
             full_name: data.fullName,
             email: data.email,
+            phone_number: data.phoneNumber,
             member_type: data.memberType,
             club_name: data.clubName,
             reason: data.reason,
@@ -71,6 +74,7 @@ export function RegistrationForm() {
           id: Math.random().toString(36).substring(2, 11),
           full_name: data.fullName,
           email: data.email,
+          phone_number: data.phoneNumber,
           member_type: data.memberType,
           club_name: data.clubName,
           reason: data.reason,
@@ -165,6 +169,23 @@ export function RegistrationForm() {
               />
               {errors.email && (
                 <p className="mt-1 text-xs text-[#772432]">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="phoneNumber" className={labelClass}>Phone Number</label>
+              <input
+                id="phoneNumber"
+                type="tel"
+                autoComplete="tel"
+                aria-invalid={!!errors.phoneNumber}
+                className={inputClass}
+                {...register("phoneNumber", {
+                  required: "Phone number is required",
+                })}
+              />
+              {errors.phoneNumber && (
+                <p className="mt-1 text-xs text-[#772432]">{errors.phoneNumber.message}</p>
               )}
             </div>
 

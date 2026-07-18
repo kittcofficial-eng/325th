@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
   full_name TEXT NOT NULL,
   email TEXT NOT NULL,
+  phone_number TEXT,
   member_type TEXT NOT NULL,
   club_name TEXT NOT NULL,
   reason TEXT NOT NULL
